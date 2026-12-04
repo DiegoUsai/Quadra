@@ -24,7 +24,8 @@
     "cgd": "tsx scripts/cgd.ts",
     "ore:import": "tsx scripts/ore-import.ts",
     "budget:importa": "tsx scripts/budget-importa.ts",
-    "piano:importa": "tsx scripts/piano-importa.ts"
+    "piano:importa": "tsx scripts/piano-importa.ts",
+    "piano:copia": "tsx scripts/piano-copia.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
@@ -39,6 +40,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@playwright/test": "^1.65.0",
     "@types/d3": "^7.4.3",
     "@types/node": "^26.6.6",
