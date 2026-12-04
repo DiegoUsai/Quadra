@@ -24,12 +24,15 @@ const comp = componiVersione(anno, lettura.righe, scadenzario);
 console.log(`letto ${path.basename(file)}: ${comp.righe.length} righe, ${comp.contratti.length} contratti (${["contratto", "opportunita", "bu"].map((g) => `${g} ${comp.contratti.filter((c) => c.genere === g).length}`).join(", ")}); contratti dello scadenzario letti: ${scadenzario.length}`);
 for (const w of [...lettura.avvisi, ...comp.avvisi]) console.log("  AVVISO:", w);
 if (flag("totali")) for (const t of totaliPerVoce(comp)) console.log(`  ${t.anno} ${t.tipoVoce} ${t.macroVoceCe || "(vuota)"}: ${Math.round(t.pieno)} pieno, ${Math.round(t.pesato)} pesato`);
-if (solo) process.exit(0);
-
-const numero = leggiNumeroVersione(arg("versione") ?? "");
-const descrizione = arg("descrizione");
-if (!numero || !descrizione) { console.log(uso); process.exit(1); }
-const { creaVersionePiano } = await import("../src/lib/piano/versioni");
-const v = await creaVersionePiano(anno, numero, comp, descrizione, path.basename(file), "script");
-console.log(`creata la versione ${v.etichetta} del piano ${anno}`);
-process.exit(0);
+// Niente process.exit() dopo l'uso del database: su Windows, con Node 24, chiudere il processo mentre le connessioni
+// di fetch verso Neon si stanno chiudendo fa fallire un'asserzione di libuv (UV_HANDLE_CLOSING). Il processo finisce da sé.
+if (!solo) {
+  const numero = leggiNumeroVersione(arg("versione") ?? "");
+  const descrizione = arg("descrizione");
+  if (!numero || !descrizione) { console.log(uso); process.exitCode = 1; }
+  else {
+    const { creaVersionePiano } = await import("../src/lib/piano/versioni");
+    const v = await creaVersionePiano(anno, numero, comp, descrizione, path.basename(file), "script");
+    console.log(`creata la versione ${v.etichetta} del piano ${anno}`);
+  }
+}
