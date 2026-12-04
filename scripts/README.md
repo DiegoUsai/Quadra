@@ -9,6 +9,7 @@ Si lanciano con `npm run <nome>` (la riga di comando completa è in `package.jso
 | `seed-regole.ts` | `npm run seed:regole` | carica regole, correzioni ed eccezioni iniziali |
 | `budget-importa.ts` | `npm run budget:importa` | crea una versione del budget da un file e, se richiesto, la attiva |
 | `piano-importa.ts` | `npm run piano:importa` | importa una versione del modulo di budget e review dal tracciato per contratto; con `--solo-controllo` legge e controlla senza scrivere, con `--totali` stampa i totali per voce del conto economico |
+| `piano-copia.ts` | `npm run piano:copia` | copia una versione del piano (contratti, linee e mesi) in una nuova versione in compilazione, per esempio la bozza 0.2 del 2027 in una versione di prova; l'originale non cambia e si stampano solo conteggi |
 | `controllo.ts` | `npm run controllo` | rilegge lo scadenzario e rifà i controlli |
 | `regole.ts` | `npm run regole` | rifà solo il calcolo delle regole |
 | `reset-ingestione.ts` | `npm run reset:ingestione` | riparte da zero con la lettura dello scadenzario |

@@ -1,4 +1,4 @@
-import { pgTable, serial, integer, text, boolean, numeric, timestamp, jsonb, primaryKey, uniqueIndex, date } from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, text, boolean, numeric, timestamp, jsonb, primaryKey, uniqueIndex, index, date } from "drizzle-orm/pg-core";
 
 // Importi in numeric(14,2): le specifiche (sezione 5) escludono i float.
 const euro = (name: string) => numeric(name, { precision: 14, scale: 2 });
@@ -296,11 +296,28 @@ export const pianoContratto = pgTable("piano_contratto", {
   incluso: boolean("incluso").notNull().default(true), // incluso nella versione (B6)
   pm: text("pm"),
   inizio: date("inizio"), fine: date("fine"), // date dello scadenzario o presunte per le opportunità
+  progetto: text("progetto"), // Id Progetto delle opportunità create nel modulo (per i contratti si legge dallo scadenzario)
+  creatoDa: text("creato_da"), // email di chi ha creato l'opportunità nel modulo; null per quelle importate
 }, (t) => [uniqueIndex("piano_contratto_chiave").on(t.versioneId, t.contratto)]);
+
+// Linea di servizio di un contratto dentro una versione (fase B2): porta il valore della linea sull'intera durata, che il PM
+// conferma (proposto dalla somma della linea sul foglio Costi/Ricavi), e lo storico scelto per i suggerimenti.
+export const pianoLinea = pgTable("piano_linea", {
+  id: serial("id").primaryKey(),
+  versioneId: integer("versione_id").notNull(), contrattoId: integer("contratto_id").notNull(),
+  tipoVoce: text("tipo_voce").notNull(), // Ricavo | Costo
+  lineaServizio: text("linea_servizio"), dettaglio: text("dettaglio"),
+  tipologia: text("tipologia"), // Canone | Corpo | Consumo; vuota per le voci di BU
+  macroVoceCe: text("macro_voce_ce"),
+  valore: euro("valore"), // null finché il PM non lo conferma; con il segno della voce (i costi sono negativi)
+  storico: jsonb("storico"), // { progetti?: string[], anni?: number[] }; null = storico della BU sugli anni di default
+  modificataIl: timestamp("modificata_il", { withTimezone: true }), modificataDa: text("modificata_da"),
+}, (t) => [index("piano_linea_contratto").on(t.contrattoId)]);
 
 export const pianoRiga = pgTable("piano_riga", {
   id: serial("id").primaryKey(),
   versioneId: integer("versione_id").notNull(), contrattoId: integer("contratto_id").notNull(),
+  lineaId: integer("linea_id"), // linea di appartenenza (fase B2); la migrazione 0013 la riempie per le righe importate
   mese: date("mese").notNull(), // primo giorno del mese
   tipoVoce: text("tipo_voce").notNull(), // Ricavo | Costo
   lineaServizio: text("linea_servizio"), // Spec. Voce
@@ -309,4 +326,4 @@ export const pianoRiga = pgTable("piano_riga", {
   macroVoceCe: text("macro_voce_ce"),
   importo: euro("importo").notNull(), // pieno; il pesato si calcola con la probabilità del contratto
   nota: text("nota"),
-});
+}, (t) => [index("piano_riga_linea").on(t.lineaId)]);
