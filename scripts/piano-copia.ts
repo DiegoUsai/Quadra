@@ -14,8 +14,10 @@ const { and, eq } = await import("drizzle-orm");
 const { getDb } = await import("../src/db");
 const { pianoVersione } = await import("../src/db/schema");
 const [v] = await getDb().select({ id: pianoVersione.id }).from(pianoVersione).where(and(eq(pianoVersione.anno, anno), eq(pianoVersione.maggiore, da.maggiore), eq(pianoVersione.minore, da.minore)));
-if (!v) { console.log(`versione ${arg("da")} del ${anno} non trovata`); process.exit(1); }
-const { copiaVersionePiano } = await import("../src/lib/piano/versioni");
-const r = await copiaVersionePiano(v.id, nuova, descrizione, "script");
-console.log(`creata la versione ${r.etichetta} del piano ${anno} (id ${r.id}): ${r.contratti} contratti, ${r.linee} linee, ${r.righe} righe, in compilazione`);
-process.exit(0);
+// Niente process.exit() dopo l'uso del database (vedi piano-importa.ts): il processo finisce da sé.
+if (!v) { console.log(`versione ${arg("da")} del ${anno} non trovata`); process.exitCode = 1; }
+else {
+  const { copiaVersionePiano } = await import("../src/lib/piano/versioni");
+  const r = await copiaVersionePiano(v.id, nuova, descrizione, "script");
+  console.log(`creata la versione ${r.etichetta} del piano ${anno} (id ${r.id}): ${r.contratti} contratti, ${r.linee} linee, ${r.righe} righe, in compilazione`);
+}
